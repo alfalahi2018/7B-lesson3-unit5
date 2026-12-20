@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>7B Unit 5 · Lesson 3 (Part 1) · Interactive Game Lesson</title>
+<style>
+:root{
+  --bg:#f7f3ff;--card:#fff;--ink:#221c35;--mut:#635b7a;
+  --bd:#dfd6f5;--pri:#6d4aff;--pri2:#4a2cc9;--acc:#ff7aa2;
+  --ok:#1e9e63;--bad:#d63b57;--gold:#f59f00;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:linear-gradient(180deg,#f7f3ff 0%,#eef7ff 100%);
+  color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;
+  padding:14px;max-width:960px;margin-inline:auto;
+}
+.hero{
+  background:linear-gradient(135deg,#6d4aff,#9b6dff 55%,#ff7aa2);
+  color:#fff;border-radius:20px;padding:18px 20px;margin-bottom:14px;
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;
+  box-shadow:0 10px 24px rgba(109,74,255,.18);
+}
+.hero h1{margin:0 0 4px;font-size:20px}
+.hero p{margin:0;font-size:13.5px;opacity:.96}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{
+  background:rgba(255,255,255,.2);backdrop-filter:blur(6px);
+  padding:7px 13px;border-radius:999px;font-weight:700;font-size:13px;
+}
+.stages{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.stage-btn{
+  background:#fff;color:var(--ink);border:1.5px solid var(--bd);
+  border-radius:999px;padding:9px 14px;font-size:12.5px;font-weight:700;
+  cursor:pointer;transition:.15s;
+}
+.stage-btn.active,.stage-btn:hover{
+  background:var(--pri);color:#fff;border-color:var(--pri);
+}
+.stage-panel{display:none;background:var(--card);border:1.5px solid var(--bd);border-radius:20px;padding:18px;box-shadow:0 6px 18px rgba(45,25,110,.06)}
+.stage-panel.active{display:block}
+.stage-top{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;
+  border-bottom:2px dashed var(--bd);padding-bottom:12px;margin-bottom:16px;
+}
+.stage-top h2{margin:0;font-size:18px;color:var(--pri2)}
+.time-tag{background:#fff0f6;color:#b5175a;border:1px solid #ffc2d9;padding:5px 12px;border-radius:999px;font-weight:700;font-size:12.5px}
+.ltr{direction:ltr;text-align:left}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.choice-card{
+  background:#faf8ff;border:2px solid var(--bd);border-radius:16px;padding:14px;
+  cursor:pointer;transition:.15s;
+}
+.choice-card:hover{transform:translateY(-2px);border-color:var(--pri)}
+.choice-card.ok{background:#e8fbf2;border-color:var(--ok)}
+.choice-card.bad{background:#fff0f3;border-color:var(--bad)}
+.btn{
+  background:var(--pri);color:#fff;border:0;border-radius:12px;
+  padding:10px 16px;font-weight:700;font-size:13.5px;cursor:pointer;
+}
+.btn.sec{background:#efeaff;color:var(--pri2);border:1px solid #c9bbf7}
+.feedback{
+  margin-top:12px;padding:11px 14px;border-radius:12px;font-weight:700;font-size:13.5px;display:none;
+}
+.feedback.show{display:block}
+.feedback.ok{background:#e8fbf2;color:#126e43;border:1px solid #8ce0b8}
+.feedback.bad{background:#fff0f3;color:#a61b36;border:1px solid #ffb3c1}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{
+  background:#fff;border:2px solid var(--pri);color:var(--pri2);
+  border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;font-size:13.5px;
+}
+.chip.used{opacity:.35;pointer-events:none}
+.slot-box{
+  min-height:54px;background:#f7f4ff;border:2px dashed #b39ef5;
+  border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+}
+.survey-row{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  background:#faf8ff;border:1px solid var(--bd);border-radius:14px;padding:11px 14px;margin-bottom:9px;
+}
+.bar-wrap{flex:1;height:14px;background:#ece6fb;border-radius:999px;overflow:hidden;margin:0 10px}
+.bar{height:100%;background:linear-gradient(90deg,#6d4aff,#ff7aa2);width:0%;transition:.3s}
+.score-box{text-align:center;padding:20px;background:#faf8ff;border:2px solid var(--bd);border-radius:18px}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div>
+    <h1>🎮 7B Unit 5 · Lesson 3 (Part 1) — درس ألعاب تفاعلي</h1>
+    <p>نفس تقسيم الدرس الأصلي (5 مراحل · 25 دقيقة) محوّلة إلى ألعاب لصف البنات · T. Badria Alfalahi</p>
+  </div>
+  <div class="hud">
+    <div class="pill" id="scorePill">⭐ النقاط: 0</div>
+    <div class="pill" id="stagePill">المرحلة: 1 / 5</div>
+  </div>
+</div>
+
+<div class="stages" role="tablist">
+  <button class="stage-btn active" data-stage="s1">1️⃣ 4m · T/F Card Duel</button>
+  <button class="stage-btn" data-stage="s2">2️⃣ 6m · Will / Won't Lab</button>
+  <button class="stage-btn" data-stage="s3">3️⃣ 5m · Prediction Builder</button>
+  <button class="stage-btn" data-stage="s4">4️⃣ 6m · Nada's Survey Radar</button>
+  <button class="stage-btn" data-stage="s5">5️⃣ 4m · Class Jobs Poll</button>
+</div>
+
+<!-- Stage 1 -->
+<section id="s1" class="stage-panel active">
+  <div class="stage-top">
+    <h2>اللعبة 1: تحدي بطاقات (True / False) على حوار الدرس الثاني</h2>
+    <span class="time-tag">⏱ 4m CB Act 1</span>
+  </div>
+  <p>اختاري <strong>True</strong> أو <strong>False</strong> لكل عبارة مستوحاة من حوار ماجد وفرانك حول المهن المستقبلية:</p>
+  <div id="tfContainer"></div>
+  <div class="feedback" id="tfFeedback"></div>
+</section>
+
+<!-- Stage 2 -->
+<section id="s2" class="stage-panel">
+  <div class="stage-top">
+    <h2>اللعبة 2: مختبر القواعد (will / won't / Will …?)</h2>
+    <span class="time-tag">⏱ 6m Grammar</span>
+  </div>
+  <p>أكملي قواعد التنبؤ بالمستقبل باختيار الصيغة الصحيحة (بطاقة إشارة المرور الذهبية):</p>
+  <div id="ruleContainer"></div>
+  <div class="feedback" id="ruleFeedback"></div>
+</section>
+
+<!-- Stage 3 -->
+<section id="s3" class="stage-panel">
+  <div class="stage-top">
+    <h2>اللعبة 3: بناء التنبؤات الثنائية (Prediction Builder)</h2>
+    <span class="time-tag">⏱ 5m Predict</span>
+  </div>
+  <p class="ltr"><strong>Prompt:</strong> Build a future prediction about jobs & technology using the word bank below:</p>
+  <div class="bank ltr" id="wordBank"></div>
+  <div class="slot-box ltr" id="sentenceSlot"></div>
+  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn" id="checkSentenceBtn">تحقق من الجملة</button>
+    <button class="btn sec" id="clearSentenceBtn">مسح</button>
+  </div>
+  <div class="feedback" id="sentFeedback"></div>
+</section>
+
+<!-- Stage 4 -->
+<section id="s4" class="stage-panel">
+  <div class="stage-top">
+    <h2>اللعبة 4: رادار استطلاع ندى (Audio 5.6–5.7 Challenge)</h2>
+    <span class="time-tag">⏱ 6m Audio 5.6–7</span>
+  </div>
+  <div id="quizContainer"></div>
+  <div class="feedback" id="quizFeedback"></div>
+</section>
+
+<!-- Stage 5 -->
+<section id="s5" class="stage-panel">
+  <div class="stage-top">
+    <h2>اللعبة 5: تصويت الصف لأكثر 3 مهن مستقبلية (Class Survey)</h2>
+    <span class="time-tag">⏱ 4m Survey</span>
+  </div>
+  <p>سجّلي أصوات الطالبات في الصف لظهور <strong>Top 3</strong> تلقائياً على السبورة التفاعلية:</p>
+  <div id="pollContainer" class="ltr"></div>
+  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn" id="top3Btn">إظهار Top 3 على السبورة</button>
+    <button class="btn sec" id="resetPollBtn">تصفير التصويت</button>
+  </div>
+  <div class="feedback" id="pollFeedback"></div>
+  <div class="score-box" style="margin-top:16px">
+    <h3>🏆 ملخص إتمام الدرس التفاعلي</h3>
+    <p id="finalSummary">أكملتِ المراحل بنجاح! مجموع النقاط يظهر في الأعلى.</p>
+  </div>
+</section>
+
+<script>
+(function(){
+  let score = 0;
+  const stageIds = ['s1','s2','s3','s4','s5'];
+  const scorePill = document.getElementById('scorePill');
+  const stagePill = document.getElementById('stagePill');
+
+  function addScore(pts){
+    score += pts;
+    scorePill.textContent = '⭐ النقاط: ' + score;
+  }
+
+  function showFb(id, ok, msg){
+    const el = document.getElementById(id);
+    el.className = 'feedback show ' + (ok ? 'ok' : 'bad');
+    el.textContent = msg;
+  }
+
+  document.querySelectorAll('.stage-btn').forEach((btn, idx) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.stage;
+      document.querySelectorAll('.stage-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.stage-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(target).classList.add('active');
+      stagePill.textContent = 'المرحلة: ' + (idx + 1) + ' / 5';
+    });
+  });
+
+  // Stage 1: T/F
+  const tfItems = [
+    {q: "Majid is 100% sure he wants to be a game designer.", ans: true},
+    {q: "Frank agrees with every job idea without any doubt.", ans: false},
+    {q: "We use 'will' to talk about future predictions.", ans: true}
+  ];
+  const tfContainer = document.getElementById('tfContainer');
+  let tfDone = 0;
+  tfItems.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'survey-row ltr';
+    row.innerHTML = `<span><strong>${i+1}.</strong> ${item.q}</span>
+      <div style="display:flex;gap:6px">
+        <button class="btn sec" data-v="true">True</button>
+        <button class="btn sec" data-v="false">False</button>
+      </div>`;
+    row.querySelectorAll('button').forEach(b => {
+      b.addEventListener('click', () => {
+        if(row.dataset.done) return;
+        const pick = b.dataset.v === 'true';
+        row.dataset.done = '1';
+        tfDone++;
+        if(pick === item.ans){
+          b.style.background = '#1e9e63'; b.style.color = '#fff';
+          addScore(10);
+          showFb('tfFeedback', true, 'أحسنتِ! إجابة صحيحة (+10 نقاط).');
+        } else {
+          b.style.background = '#d63b57'; b.style.color = '#fff';
+          showFb('tfFeedback', false, 'ليست دقيقة — راجعي الجملة مع البطاقات.');
+        }
+      });
+    });
+    tfContainer.appendChild(row);
+  });
+
+  // Stage 2: Grammar Lab
+  const rules = [
+    {q: "In the future, electric vehicles ___ replace many petrol cars.", opts: ["will", "will replacing", "is will"], ans: "will"},
+    {q: "People ___ need paper maps because GPS will guide them.", opts: ["won't", "don't will", "not will"], ans: "won't"},
+    {q: "___ robots design buildings one day?", opts: ["Will", "Does will", "Are will"], ans: "Will"}
+  ];
+  const ruleContainer = document.getElementById('ruleContainer');
+  rules.forEach((r, idx) => {
+    const box = document.createElement('div');
+    box.className = 'choice-card ltr';
+    box.style.marginBottom = '10px';
+    box.innerHTML = `<div style="font-weight:700;margin-bottom:8px">${idx+1}. ${r.q}</div><div style="display:flex;gap:8px;flex-wrap:wrap"></div>`;
+    const wrap = box.querySelector('div:last-child');
+    r.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'chip';
+      btn.textContent = opt;
+      btn.addEventListener('click', () => {
+        if(box.dataset.done) return;
+        box.dataset.done = '1';
+        if(opt === r.ans){
+          box.classList.add('ok'); addScore(10);
+          showFb('ruleFeedback', true, 'ممتازة! قاعدة صحيحة (+10 نقاط).');
+        } else {
+          box.classList.add('bad');
+          showFb('ruleFeedback', false, `الصحيح هو: ${r.ans}`);
+        }
+      });
+      wrap.appendChild(btn);
+    });
+    ruleContainer.appendChild(box);
+  });
+
+  // Stage 3: Sentence Builder
+  const words = ["More", "students", "will", "become", "game", "designers", "won't"];
+  const bank = document.getElementById('wordBank');
+  const slot = document.getElementById('sentenceSlot');
+  let chosen = [];
+  function renderBuilder(){
+    bank.innerHTML = ''; slot.innerHTML = '';
+    words.forEach((w, i) => {
+      const ch = document.createElement('button');
+      ch.type = 'button'; ch.className = 'chip' + (chosen.includes(i) ? ' used' : '');
+      ch.textContent = w;
+      ch.addEventListener('click', () => { chosen.push(i); renderBuilder(); });
+      bank.appendChild(ch);
+    });
+    chosen.forEach((idx, pos) => {
+      const ch = document.createElement('button');
+      ch.type = 'button'; ch.className = 'chip';
+      ch.textContent = words[idx];
+      ch.title = 'Remove';
+      ch.addEventListener('click', () => { chosen.splice(pos, 1); renderBuilder(); });
+      slot.appendChild(ch);
+    });
+  }
+  renderBuilder();
+  document.getElementById('clearSentenceBtn').addEventListener('click', () => { chosen = []; renderBuilder(); });
+  document.getElementById('checkSentenceBtn').addEventListener('click', () => {
+    const str = chosen.map(i => words[i]).join(' ');
+    if(str === "More students will become game designers"){
+      addScore(20);
+      showFb('sentFeedback', true, 'رائع! جملة تنبؤ سليمة (+20 نقطة).');
+    } else {
+      showFb('sentFeedback', false, 'جرّبي ترتيب: More students will become game designers');
+    }
+  });
+
+  // Stage 4: Survey Radar
+  const quizData = [
+    {q: "What is Nada's survey mainly about?", opts: ["Future jobs & predictions", "Last summer holidays", "School uniform rules"], ans: 0},
+    {q: "Which question matches a Yes/No future prediction?", opts: ["Where is the architect?", "Will people work from home?", "Who is the novelist?"], ans: 1}
+  ];
+  const quizContainer = document.getElementById('quizContainer');
+  quizData.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'choice-card ltr';
+    card.style.marginBottom = '10px';
+    card.innerHTML = `<div style="font-weight:700;margin-bottom:8px">${qi+1}. ${q.q}</div>`;
+    q.opts.forEach((o, oi) => {
+      const b = document.createElement('button');
+      b.className = 'chip'; b.style.marginRight = '6px'; b.textContent = o;
+      b.addEventListener('click', () => {
+        if(card.dataset.done) return;
+        card.dataset.done = '1';
+        if(oi === q.ans){ card.classList.add('ok'); addScore(15); showFb('quizFeedback', true, 'إجابة موفقة (+15 نقطة).'); }
+        else { card.classList.add('bad'); showFb('quizFeedback', false, 'أعيدي الاستماع للخيارات بعناية.'); }
+      });
+      card.appendChild(b);
+    });
+    quizContainer.appendChild(card);
+  });
+
+  // Stage 5: Class Poll
+  const jobs = ["architect", "game designer", "electric vehicle technician", "dentist", "novelist"];
+  const votes = Object.fromEntries(jobs.map(j => [j, 0]));
+  const pollContainer = document.getElementById('pollContainer');
+  function renderPoll(){
+    const maxV = Math.max(1, ...Object.values(votes));
+    pollContainer.innerHTML = '';
+    jobs.forEach(j => {
+      const row = document.createElement('div');
+      row.className = 'survey-row';
+      const pct = Math.round((votes[j] / maxV) * 100);
+      row.innerHTML = `<strong style="min-width:175px">${j}</strong>
+        <div class="bar-wrap"><div class="bar" style="width:${pct}%"></div></div>
+        <span>${votes[j]}</span>
+        <button class="btn sec" data-job="${j}">+1</button>`;
+      row.querySelector('button').addEventListener('click', () => {
+        votes[j]++; addScore(2); renderPoll();
+      });
+      pollContainer.appendChild(row);
+    });
+  }
+  renderPoll();
+  document.getElementById('resetPollBtn').addEventListener('click', () => {
+    jobs.forEach(j => votes[j] = 0); renderPoll();
+  });
+  document.getElementById('top3Btn').addEventListener('click', () => {
+    const top3 = Object.entries(votes).sort((a,b) => b[1]-a[1]).slice(0,3).map((x,i) => `${i+1}. ${x[0]} (${x[1]})`);
+    showFb('pollFeedback', true, 'Top 3 Jobs on Board: ' + top3.join(' · '));
+    document.getElementById('finalSummary').textContent = `أنهيتِ درس Lesson 3 (Part 1) التفاعلي بمجموع ${score} نقطة · Top 3: ${top3.join(', ')}`;
+  });
+})();
+</script>
+</body>
+</html>
